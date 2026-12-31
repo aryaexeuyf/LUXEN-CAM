@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="id" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#08080A" />
+  <title>LUXCAM — LUXEN CAMERA v1.0 Beta</title>
+  <meta name="description" content="LUXCAM (LUXEN CAMERA) v1.0 Beta oleh APTech & G1 point labs. Aplikasi kamera Android modern tanpa iklan dengan 8 mode lengkap dan Horizon Lock 360°." />
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/aryaexeuyf/LUXEN-CAM/main/Icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Sora', 'Inter', 'system-ui', 'sans-serif'],
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+            mono: ['IBM Plex Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --bg: #08080a;
+      --glass-stroke: rgba(255, 255, 255, 0.11);
+      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --mx: 50%;
+      --my: 18%;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: #f5f5f7;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Dynamic Physical Studio Light Background */
+    .dynamic-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: #08080a;
+    }
+
+    .light-cursor {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(680px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.088), rgba(212, 212, 216, 0.025) 38%, transparent 72%);
+      transition: background 0.16s linear;
+    }
+
+    .light-beam {
+      position: absolute;
+      top: -28%;
+      left: 50%;
+      width: 120vw;
+      height: 70vh;
+      transform: translateX(-50%);
+      background: radial-gradient(ellipse 52% 62% at 50% 42%, rgba(255, 255, 255, 0.115), rgba(228, 228, 231, 0.03) 50%, transparent 78%);
+      filter: blur(28px);
+      animation: studioBreath 11s ease-in-out infinite alternate;
+      will-change: transform, opacity;
+    }
+
+    .light-sweep {
+      position: absolute;
+      top: 10%;
+      left: -30%;
+      width: 75vw;
+      height: 55vh;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.05), transparent 68%);
+      filter: blur(60px);
+      animation: sweepDrift 18s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+
+    .subtle-grain {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.025;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.5) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.5) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: radial-gradient(ellipse 70% 55% at 50% 25%, #000 0%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse 70% 55% at 50% 25%, #000 0%, transparent 80%);
+    }
+
+    @keyframes studioBreath {
+      0% { opacity: 0.72; transform: translateX(-50%) scale(1); }
+      100% { opacity: 1; transform: translateX(-48%) scale(1.06); }
+    }
+
+    @keyframes sweepDrift {
+      0% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(55vw, 14vh, 0); }
+      100% { transform: translate3d(18vw, 34vh, 0); }
+    }
+
+    /* Premium Sora Display Wordmark */
+    .wordmark-lux {
+      font-family: 'Sora', 'Inter', sans-serif;
+      background: linear-gradient(180deg, #ffffff 0%, #f4f4f5 48%, #9ca3af 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: 0.14em;
+      text-indent: 0.14em;
+    }
+
+    /* iOS 26 Liquid Glass Surfaces */
+    .liquid-panel {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.062) 0%, rgba(255, 255, 255, 0.025) 100%);
+      border: 1px solid var(--glass-stroke);
+      box-shadow: var(--glass-highlight), 0 28px 64px -26px rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(28px) saturate(150%);
+      -webkit-backdrop-filter: blur(28px) saturate(150%);
+    }
+
+    .liquid-bar {
+      background: rgba(16, 16, 20, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 16px 40px -18px rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(32px) saturate(170%);
+      -webkit-backdrop-filter: blur(32px) saturate(170%);
+    }
+
+    .liquid-card {
+      background: rgba(255, 255, 255, 0.032);
+      border: 1px solid rgba(255, 255, 255, 0.085);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      transition: transform 0.35s var(--ease-spring), background-color 0.3s var(--ease-spring), border-color 0.3s var(--ease-spring);
+    }
+    .liquid-card:hover {
+      background: rgba(255, 255, 255, 0.055);
+      border-color: rgba(255, 255, 255, 0.16);
+      transform: translateY(-2px);
+    }
+
+    /* Tactile Capsule Buttons with 7s progress overlay support */
+    .btn-glass-primary {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #ffffff 0%, #e4e4e7 100%);
+      color: #08080a;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 10px 30px -10px rgba(255, 255, 255, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transition: transform 0.28s var(--ease-spring), box-shadow 0.28s var(--ease-spring), opacity 0.28s var(--ease-spring), background 0.28s var(--ease-spring);
+    }
+    .btn-glass-primary:hover:not(:disabled):not([aria-disabled="true"]) {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 36px -10px rgba(255, 255, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+    .btn-glass-primary:active:not(:disabled):not([aria-disabled="true"]) {
+      transform: scale(0.97);
+    }
+    .btn-glass-primary[aria-disabled="true"],
+    .btn-glass-primary:disabled {
+      cursor: not-allowed;
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.52);
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-glass-secondary {
+      position: relative;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.055);
+      color: #f4f4f5;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      transition: transform 0.26s var(--ease-spring), background-color 0.26s var(--ease-spring), border-color 0.26s var(--ease-spring);
+    }
+    .btn-glass-secondary:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.10);
+      border-color: rgba(255, 255, 255, 0.24);
+      transform: translateY(-1px);
+    }
+    .btn-glass-secondary:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    /* 7-Second Cooldown Fill Bar */
+    .dl-progress-bar {
+      position: absolute;
+      inset: 0;
+      width: 0%;
+      background: rgba(0, 0, 0, 0.14);
+      pointer-events: none;
+      transition: width 7s linear;
+    }
+    .btn-glass-secondary .dl-progress-bar {
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .is-cooling .dl-progress-bar {
+      width: 100%;
+    }
+
+    /* Countdown Digit Tile */
+    .cd-box {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    /* Smooth Segmented Tabs */
+    .mode-pill {
+      transition: background-color 0.26s var(--ease-spring), color 0.24s var(--ease-spring), box-shadow 0.26s var(--ease-spring), transform 0.2s var(--ease-spring);
+    }
+    .mode-pill[data-active="true"] {
+      background: rgba(255, 255, 255, 0.94);
+      color: #08080a;
+      box-shadow: 0 4px 16px -4px rgba(255, 255, 255, 0.28);
+    }
+    .mode-pill:active { transform: scale(0.96); }
+
+    /* Tactile iOS Slider */
+    input[type="range"].ios-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.18);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].ios-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 0.5px solid rgba(0, 0, 0, 0.2);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.25);
+      transition: transform 0.2s var(--ease-spring);
+    }
+    input[type="range"].ios-slider::-webkit-slider-thumb:hover { transform: scale(1.12); }
+    input[type="range"].ios-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 0.5px solid rgba(0, 0, 0, 0.2);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    #iris-ring {
+      transition: transform 0.28s var(--ease-spring), opacity 0.28s var(--ease-spring);
+    }
+
+    @keyframes shutterFlash {
+      0% { opacity: 0.85; }
+      100% { opacity: 0; }
+    }
+    .flash-active { animation: shutterFlash 0.34s var(--ease-spring) forwards; }
+
+    @keyframes afFocus {
+      0% { transform: translate(-50%, -50%) scale(1.26); opacity: 0.28; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+    .af-focus { animation: afFocus 0.28s var(--ease-spring) forwards; }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      animation: revealIn 0.72s var(--ease-spring) forwards;
+    }
+    @keyframes revealIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    #toast {
+      transition: opacity 0.28s var(--ease-spring), transform 0.28s var(--ease-spring);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-white selection:text-black">
+  <!-- Dynamic Physical Studio Light Background -->
+  <div class="dynamic-stage" aria-hidden="true">
+    <div class="light-beam"></div>
+    <div class="light-sweep"></div>
+    <div class="light-cursor"></div>
+  </div>
+  <div class="subtle-grain" aria-hidden="true"></div>
+
+  <div class="relative z-10 flex min-h-screen flex-col">
+    <!-- Floating Liquid Glass Header -->
+    <header class="sticky top-0 z-40 px-3 pt-3 sm:px-6">
+      <nav class="liquid-bar mx-auto flex h-12 max-w-5xl items-center justify-between rounded-full px-3.5 sm:px-5">
+        <a href="#top" class="flex items-center gap-2.5">
+          <span class="relative inline-flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/20 bg-zinc-900 shadow-sm">
+            <img class="app-icon-img h-full w-full object-cover"
+                 src="https://raw.githubusercontent.com/aryaexeuyf/LUXEN-CAM/main/Icon.png"
+                 alt="LUXCAM Icon" />
+            <svg class="app-icon-fallback hidden h-4 w-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <line x1="14.31" y1="8" x2="20.05" y2="17.94" />
+              <line x1="9.69" y1="8" x2="21.17" y2="8" />
+              <line x1="7.38" y1="12" x2="13.12" y2="2.06" />
+              <line x1="9.69" y1="16" x2="3.95" y2="6.06" />
+              <line x1="14.31" y1="16" x2="2.83" y2="16" />
+              <line x1="16.62" y1="12" x2="10.88" y2="21.94" />
+            </svg>
+          </span>
+          <span class="font-display text-sm font-semibold tracking-[0.1em] text-white">LUXCAM</span>
+          <span class="hidden rounded-full border border-white/10 bg-white/[0.06] px-2 py-0.5 font-mono text-[10px] text-zinc-300 sm:inline-block">v1.0 Beta</span>
+        </a>
+
+        <div class="flex items-center gap-2 sm:gap-4">
+          <a href="#fitur" class="rounded-full px-3 py-1 text-xs font-medium text-zinc-300 transition hover:bg-white/[0.08] hover:text-white">Fitur</a>
+          <a href="#credits" class="hidden rounded-full px-3 py-1 text-xs font-medium text-zinc-300 transition hover:bg-white/[0.08] hover:text-white sm:inline-block">Kredit</a>
+          <button id="nav-download-btn" type="button" aria-disabled="true"
+                  class="btn-glass-primary inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold">
+            <span class="dl-progress-bar"></span>
+            <span class="relative z-10 inline-flex items-center gap-1.5" id="nav-download-label">
+              <span>Segera</span>
+            </span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main id="top" class="mx-auto w-full max-w-5xl flex-1 px-4 pb-16 pt-10 sm:px-6 sm:pt-14">
+      <!-- Hero -->
+      <section class="reveal text-center" style="animation-delay: 40ms;">
+        <!-- GitHub Repo App Icon with automatic fallback -->
+        <div class="mx-auto mb-5 flex h-20 w-20 items-center justify-center overflow-hidden rounded-[24px] border border-white/15 bg-gradient-to-b from-white/[0.12] to-white/[0.03] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_22px_54px_-16px_rgba(0,0,0,0.88)] backdrop-blur-2xl">
+          <img class="app-icon-img h-full w-full object-cover"
+               src="https://raw.githubusercontent.com/aryaexeuyf/LUXEN-CAM/main/Icon.png"
+               alt="LUXCAM App Icon" />
+          <svg class="app-icon-fallback hidden h-9 w-9 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5" stroke-opacity="0.45" />
+            <circle cx="12" cy="12" r="5.5" />
+            <line x1="12" y1="2.5" x2="12" y2="6.5" stroke-opacity="0.6" />
+            <line x1="12" y1="17.5" x2="12" y2="21.5" stroke-opacity="0.6" />
+            <line x1="2.5" y1="12" x2="6.5" y2="12" stroke-opacity="0.6" />
+            <line x1="17.5" y1="12" x2="21.5" y2="12" stroke-opacity="0.6" />
+            <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+
+        <div class="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.05] px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-300 backdrop-blur-md">
+          <span>LUXEN CAMERA</span>
+          <span class="text-white/25">·</span>
+          <span>v1.0 Beta</span>
+        </div>
+
+        <h1 class="wordmark-lux mx-auto mt-5 text-5xl font-bold leading-[1.04] sm:text-7xl">
+          LUXCAM
+        </h1>
+
+        <p class="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-zinc-400 sm:text-[15px]">
+          Aplikasi kamera Android tanpa iklan dengan kontrol manual penuh, stabilisasi Horizon Lock 360°, dan antarmuka kaca cair yang halus.
+        </p>
+
+        <!-- Smooth Release Countdown Module (Auto-hides/transforms when unlocked) -->
+        <div id="release-countdown-card" class="liquid-panel mx-auto mt-7 max-w-md rounded-3xl p-4 sm:p-5">
+          <div class="flex items-center justify-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400">
+            <span id="release-dot" class="h-1.5 w-1.5 rounded-full bg-white/80 animate-pulse"></span>
+            <span id="release-status-text">Menuju Rilis · Kamis, 31 Des 2026 · 20:30 WIB</span>
+          </div>
+
+          <div id="countdown-grid" class="mt-3.5 grid grid-cols-3 gap-2.5">
+            <div class="cd-box rounded-2xl py-2.5">
+              <div id="cd-hours" class="font-display text-2xl font-semibold tabular text-white sm:text-3xl">00</div>
+              <div class="mt-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-zinc-500">Jam</div>
+            </div>
+            <div class="cd-box rounded-2xl py-2.5">
+              <div id="cd-mins" class="font-display text-2xl font-semibold tabular text-white sm:text-3xl">00</div>
+              <div class="mt-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-zinc-500">Menit</div>
+            </div>
+            <div class="cd-box rounded-2xl py-2.5">
+              <div id="cd-secs" class="font-display text-2xl font-semibold tabular text-white sm:text-3xl">00</div>
+              <div class="mt-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-zinc-500">Detik</div>
+            </div>
+          </div>
+
+          <div id="released-banner" class="hidden mt-3 text-xs font-medium text-emerald-300">
+            Rilis resmi telah dibuka. Tombol download siap digunakan.
+          </div>
+        </div>
+
+        <!-- Primary Download Button (Auto-unlocks on 20:30 WIB + 7s visual cooldown animation) -->
+        <div class="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <button id="main-download-btn" type="button" aria-disabled="true"
+                  class="btn-glass-primary inline-flex w-full max-w-xs items-center justify-center gap-2.5 rounded-full px-7 py-3.5 text-sm font-semibold sm:w-auto">
+            <span class="dl-progress-bar"></span>
+            <span class="relative z-10 inline-flex items-center gap-2.5" id="main-download-content">
+              <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>Terkunci hingga 20:30 WIB</span>
+            </span>
+          </button>
+
+          <button id="copy-sha-btn" type="button"
+                  class="btn-glass-secondary inline-flex w-full max-w-xs items-center justify-center gap-2 rounded-full px-5 py-3.5 text-xs font-medium sm:w-auto">
+            <svg class="h-3.5 w-3.5 text-zinc-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>Salin SHA-256</span>
+          </button>
+        </div>
+
+        <div class="mx-auto mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] text-zinc-400">
+          <span>Android 8.0 – 17</span>
+          <span class="text-white/20">•</span>
+          <span>100% Gratis · Tanpa Iklan</span>
+          <span class="text-white/20">•</span>
+          <span>8 Mode Kamera</span>
+        </div>
+      </section>
+
+      <!-- Interactive LUXEN CAMERA Showcase -->
+      <section class="reveal mt-10 sm:mt-14" style="animation-delay: 110ms;">
+        <div class="liquid-panel overflow-hidden rounded-[28px] p-3 sm:p-4">
+          <!-- Mode Pills Segmented Bar -->
+          <div id="mode-tabs" role="tablist" aria-label="Mode Kamera LUXEN CAMERA"
+               class="no-scrollbar mb-3 flex gap-1 overflow-x-auto rounded-full border border-white/[0.08] bg-black/40 p-1"></div>
+
+          <!-- Two-Column Studio -->
+          <div class="grid gap-3.5 lg:grid-cols-[1.45fr_1fr] lg:items-stretch">
+            <!-- Viewfinder Frame -->
+            <div class="flex flex-col overflow-hidden rounded-[22px] border border-white/[0.1] bg-[#050507]">
+              <!-- Top HUD -->
+              <div class="flex items-center justify-between bg-black/80 px-4 py-2.5 font-mono text-[10px] tabular backdrop-blur-md">
+                <div class="flex items-center gap-2.5">
+                  <span id="rec-dot" class="h-2 w-2 rounded-full bg-zinc-400 transition-colors"></span>
+                  <span id="hud-mode" class="font-medium tracking-[0.1em] text-white">CINEMATIC</span>
+                  <span id="hud-badge" class="rounded-full bg-white/[0.09] px-2 py-0.5 text-zinc-200">f/2.0</span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <span id="hud-timer" class="text-zinc-300">00:00</span>
+                  <button id="toggle-grid-btn" type="button" aria-label="Aktifkan grid"
+                          class="rounded-full border border-white/15 bg-white/[0.05] px-2.5 py-0.5 text-[9px] font-medium uppercase tracking-wider text-zinc-300 transition hover:bg-white/15 hover:text-white">
+                    Grid
+                  </button>
+                </div>
+              </div>
+
+              <!-- Viewfinder Stage -->
+              <div class="relative flex aspect-[16/11] w-full items-center justify-center overflow-hidden bg-black sm:aspect-[16/10]">
+                <div id="viewfinder-frame"
+                     class="relative h-full w-full cursor-crosshair overflow-hidden select-none transition-[width,height,border-radius] duration-500 ease-out">
+                  <div id="scene-layer" class="absolute inset-[-28px] transition-transform duration-300 ease-out will-change-transform">
+                    <div id="scene-bg" class="absolute inset-0 transition-all duration-300"
+                         style="background: radial-gradient(circle at 28% 24%, #31313a 0%, #15151a 48%, #060608 100%);">
+                      <div class="absolute left-[18%] top-[24%] h-28 w-28 rounded-full bg-amber-100/35 blur-2xl"></div>
+                      <div class="absolute right-[20%] top-[20%] h-32 w-32 rounded-full bg-zinc-200/25 blur-2xl"></div>
+                      <div class="absolute bottom-[28%] left-[44%] h-24 w-24 rounded-full bg-white/15 blur-2xl"></div>
+
+                      <svg class="absolute inset-x-0 bottom-0 h-[56%] w-full" viewBox="0 0 800 300" preserveAspectRatio="none">
+                        <defs>
+                          <linearGradient id="mA" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#292932"/>
+                            <stop offset="100%" stop-color="#070709"/>
+                          </linearGradient>
+                          <linearGradient id="mB" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#17171c"/>
+                            <stop offset="100%" stop-color="#040406"/>
+                          </linearGradient>
+                        </defs>
+                        <path d="M0,192 Q155,118 320,176 T630,132 L800,165 L800,300 L0,300 Z" fill="url(#mA)"/>
+                        <path d="M0,236 Q210,180 410,224 T800,190 L800,300 L0,300 Z" fill="url(#mB)"/>
+                      </svg>
+                    </div>
+                  </div>
+
+                  <!-- Center Optical Iris -->
+                  <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+                    <div class="relative flex h-24 w-24 items-center justify-center rounded-full border border-white/25 bg-black/40 shadow-2xl backdrop-blur-md sm:h-28 sm:w-28">
+                      <svg id="iris-ring" class="h-14 w-14 text-white/85 sm:h-16 sm:w-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9.5" stroke-opacity="0.45" />
+                        <line x1="14.31" y1="8" x2="20.05" y2="17.94" stroke-opacity="0.7" />
+                        <line x1="9.69" y1="8" x2="21.17" y2="8" stroke-opacity="0.7" />
+                        <line x1="7.38" y1="12" x2="13.12" y2="2.06" stroke-opacity="0.7" />
+                        <line x1="9.69" y1="16" x2="3.95" y2="6.06" stroke-opacity="0.7" />
+                        <line x1="14.31" y1="16" x2="2.83" y2="16" stroke-opacity="0.7" />
+                        <line x1="16.62" y1="12" x2="10.88" y2="21.94" stroke-opacity="0.7" />
+                      </svg>
+                      <span class="absolute -bottom-6 whitespace-nowrap rounded-full border border-white/10 bg-black/70 px-2.5 py-0.5 font-mono text-[9px] tracking-[0.16em] text-zinc-200 backdrop-blur">LUXEN 35mm</span>
+                    </div>
+                  </div>
+
+                  <!-- Grid Overlay -->
+                  <div id="grid-overlay" class="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300">
+                    <div class="absolute inset-y-0 left-1/3 w-px bg-white/25"></div>
+                    <div class="absolute inset-y-0 left-2/3 w-px bg-white/25"></div>
+                    <div class="absolute inset-x-0 top-1/3 h-px bg-white/25"></div>
+                    <div class="absolute inset-x-0 top-2/3 h-px bg-white/25"></div>
+                  </div>
+
+                  <!-- Horizon Lock Bar -->
+                  <div id="horizon-line" class="pointer-events-none absolute bottom-5 left-1/2 hidden -translate-x-1/2 items-center gap-2 transition-transform duration-200">
+                    <span class="h-px w-12 bg-white/80"></span>
+                    <span id="horizon-label" class="whitespace-nowrap rounded-full border border-white/20 bg-black/80 px-2.5 py-0.5 font-mono text-[9px] text-white backdrop-blur">0° LOCK</span>
+                    <span class="h-px w-12 bg-white/80"></span>
+                  </div>
+
+                  <!-- AF Reticle -->
+                  <div id="focus-reticle"
+                       class="pointer-events-none absolute left-1/2 top-1/2 z-20 h-11 w-11 -translate-x-1/2 -translate-y-1/2 rounded-xl border-[1.5px] border-white/90 shadow-[0_0_20px_rgba(0,0,0,0.65)]">
+                    <span class="absolute left-1/2 top-full mt-1 -translate-x-1/2 rounded-full bg-black/75 px-1.5 py-0.5 font-mono text-[8px] leading-none tracking-wider text-white/95 backdrop-blur">AF</span>
+                  </div>
+
+                  <!-- Flash Overlay -->
+                  <div id="shutter-flash" class="pointer-events-none absolute inset-0 z-30 bg-white opacity-0"></div>
+                </div>
+              </div>
+
+              <!-- Bottom Shutter Dock -->
+              <div class="flex items-center justify-between bg-black/85 px-5 py-3.5 backdrop-blur-md">
+                <div class="min-w-[84px] font-mono text-[10px] leading-snug">
+                  <div id="hud-stat-primary" class="text-white">READY</div>
+                  <div id="hud-stat-secondary" class="text-zinc-500">Auto AF</div>
+                </div>
+
+                <button id="shutter-btn" type="button" aria-label="Tombol shutter kamera"
+                        class="flex h-[52px] w-[52px] items-center justify-center rounded-full border-[2.5px] border-white/85 p-1 transition duration-200 hover:scale-105 active:scale-95">
+                  <span id="shutter-inner" class="block h-full w-full rounded-full bg-white transition-all duration-200"></span>
+                </button>
+
+                <div class="min-w-[84px] text-right font-mono text-[10px] tabular text-zinc-400">
+                  <span id="capture-count">0 FRAME</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Glass Controls Panel -->
+            <div class="flex flex-col justify-between rounded-[22px] border border-white/[0.08] bg-white/[0.03] p-5">
+              <div>
+                <div class="flex items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
+                  <h2 id="panel-mode-name" class="font-display text-base font-semibold tracking-[-0.015em] text-white">Cinematic Mode</h2>
+                  <span id="panel-mode-tag" class="shrink-0 rounded-full border border-white/12 bg-white/[0.06] px-2.5 py-0.5 font-mono text-[10px] text-zinc-200">Auto AF</span>
+                </div>
+
+                <p id="panel-mode-desc" class="mt-3 text-xs leading-relaxed text-zinc-400"></p>
+
+                <div id="mode-controls" class="mt-5 space-y-4"></div>
+              </div>
+
+              <div class="mt-6 grid grid-cols-3 gap-2">
+                <div class="rounded-2xl border border-white/[0.08] bg-black/35 px-3 py-2.5">
+                  <div class="text-[9px] uppercase tracking-wider text-zinc-500">ISO</div>
+                  <div id="tele-iso" class="mt-0.5 font-mono text-xs font-medium tabular text-white">Auto</div>
+                </div>
+                <div class="rounded-2xl border border-white/[0.08] bg-black/35 px-3 py-2.5">
+                  <div class="text-[9px] uppercase tracking-wider text-zinc-500">Shutter</div>
+                  <div id="tele-shutter" class="mt-0.5 font-mono text-xs font-medium tabular text-white">1/60s</div>
+                </div>
+                <div class="rounded-2xl border border-white/[0.08] bg-black/35 px-3 py-2.5">
+                  <div class="text-[9px] uppercase tracking-wider text-zinc-500">Profile</div>
+                  <div id="tele-extra" class="mt-0.5 font-mono text-xs font-medium tabular text-white">f/2.0</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Detailed Feature Breakdown -->
+      <section id="fitur" class="reveal mt-14 sm:mt-16" style="animation-delay: 160ms;">
+        <div class="mb-6 max-w-xl">
+          <h2 class="font-display text-2xl font-semibold tracking-[-0.025em] text-white">Penjelasan Fitur</h2>
+          <p class="mt-1.5 text-xs leading-relaxed text-zinc-400 sm:text-sm">
+            Setiap fungsi inti pada LUXCAM v1.0 Beta dirancang ringan, presisi, dan mudah diakses langsung dari jendela bidik.
+          </p>
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-2">
+          <article class="liquid-card rounded-3xl p-5">
+            <div class="font-mono text-[10px] text-zinc-500">01</div>
+            <h3 class="mt-2 font-display text-sm font-semibold text-white">Horizon Lock 360°</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-zinc-400">
+              Menggunakan sensor giroskop secara real-time untuk menjaga garis cakrawala tetap sejajar lurus walaupun perangkat dimiringkan atau diputar saat merekam video.
+            </p>
+          </article>
+
+          <article class="liquid-card rounded-3xl p-5">
+            <div class="font-mono text-[10px] text-zinc-500">02</div>
+            <h3 class="mt-2 font-display text-sm font-semibold text-white">Cinematic Bokeh (f/1.4 – f/16)</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-zinc-400">
+              Kontrol kedalaman blur latar belakang langsung di preview. Bukaan f/1.4 memberi separasi subjek kuat, sedangkan f/16 menjaga ketajaman menyeluruh.
+            </p>
+          </article>
+
+          <article class="liquid-card rounded-3xl p-5">
+            <div class="font-mono text-[10px] text-zinc-500">03</div>
+            <h3 class="mt-2 font-display text-sm font-semibold text-white">Mode Pro (ISO, Shutter, EV, WB)</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-zinc-400">
+              Akses manual penuh untuk sensitivitas ISO (50–3200), kecepatan rana, kompensasi eksposur EV (−2.0 hingga +2.0), dan White Balance (2800K–7500K).
+            </p>
+          </article>
+
+          <article class="liquid-card rounded-3xl p-5">
+            <div class="font-mono text-[10px] text-zinc-500">04</div>
+            <h3 class="mt-2 font-display text-sm font-semibold text-white">Color LUT Engine</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-zinc-400">
+              Profil warna film real-time (Natural, Cinema, Noir, Tungsten, Silver, Daylight) lengkap dengan slider intensitas 0–100%.
+            </p>
+          </article>
+
+          <article class="liquid-card rounded-3xl p-5">
+            <div class="font-mono text-[10px] text-zinc-500">05</div>
+            <h3 class="mt-2 font-display text-sm font-semibold text-white">Time-Lapse &amp; Slo-Mo (120/240fps)</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-zinc-400">
+              Time-Lapse memadatkan pergerakan panjang dengan pilihan interval 1x–60x, sedangkan Slo-Mo merekam gerakan cepat pada frame rate tinggi.
+            </p>
+          </article>
+
+          <article class="liquid-card rounded-3xl p-5">
+            <div class="font-mono text-[10px] text-zinc-500">06</div>
+            <h3 class="mt-2 font-display text-sm font-semibold text-white">Rasio Aspek &amp; Grid Komposisi</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-zinc-400">
+              Pilihan bingkai foto FULL, 16:9, 4:3, dan 1:1 disertai panduan garis Rule-of-Thirds agar komposisi selalu seimbang.
+            </p>
+          </article>
+
+          <article class="liquid-card rounded-3xl p-5">
+            <div class="font-mono text-[10px] text-zinc-500">07</div>
+            <h3 class="mt-2 font-display text-sm font-semibold text-white">First-Launch Hardware Audit</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-zinc-400">
+              Saat pertama kali dibuka, aplikasi memindai CPU, GPU, sensor, dan dukungan Camera2 API agar konfigurasi otomatis optimal untuk ponsel Anda.
+            </p>
+          </article>
+
+          <article class="liquid-card rounded-3xl p-5">
+            <div class="font-mono text-[10px] text-zinc-500">08</div>
+            <h3 class="mt-2 font-display text-sm font-semibold text-white">Gratis &amp; Tanpa Iklan</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-zinc-400">
+              Seluruh fitur terbuka gratis tanpa iklan maupun pelacak. Unduhan resmi hanya tersedia melalui saluran resmi pengembang.
+            </p>
+          </article>
+        </div>
+
+        <!-- Optional Files (LMC & LUT/LOG) placed directly below Features -->
+        <div class="mt-10">
+          <div class="mb-4 flex items-center justify-between">
+            <div>
+              <h3 class="font-display text-lg font-semibold text-white">File Tambahan</h3>
+              <p class="mt-0.5 text-xs text-zinc-400">Unduhan pendamping bersifat opsional untuk konfigurasi dan grading warna.</p>
+            </div>
+            <span class="rounded-full border border-white/12 bg-white/[0.05] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-zinc-300">Opsional</span>
+          </div>
+
+          <div class="grid gap-3 sm:grid-cols-2">
+            <!-- LUXEN-LMC -->
+            <div class="liquid-card flex items-center justify-between gap-4 rounded-3xl p-5">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-display text-sm font-semibold text-white">LUXEN-LMC</span>
+                  <span class="rounded-full border border-white/10 bg-white/[0.05] px-2 py-0.5 font-mono text-[9px] text-zinc-400">LMC File</span>
+                </div>
+                <p class="mt-1 text-xs text-zinc-400">Konfigurasi opsional profil kamera untuk hasil lebih konsisten.</p>
+              </div>
+              <button type="button" data-opt-url="https://github.com/aryaexeuyf/LUXEN-CAM/releases/download/LEXUN/LUXEN-LMC" data-opt-name="LUXEN-LMC"
+                      class="opt-dl-btn btn-glass-secondary inline-flex shrink-0 items-center justify-center rounded-full px-4 py-2 text-xs font-medium">
+                <span class="dl-progress-bar"></span>
+                <span class="opt-dl-label relative z-10 inline-flex items-center gap-1.5">
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>
+                  <span>Unduh</span>
+                </span>
+              </button>
+            </div>
+
+            <!-- LUXEN-LUT -->
+            <div class="liquid-card flex items-center justify-between gap-4 rounded-3xl p-5">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-display text-sm font-semibold text-white">LUXEN-LUT</span>
+                  <span class="rounded-full border border-white/10 bg-white/[0.05] px-2 py-0.5 font-mono text-[9px] text-zinc-400">LOG / LUT</span>
+                </div>
+                <p class="mt-1 text-xs text-zinc-400">File preset warna &amp; LOG opsional untuk color grading sinematik.</p>
+              </div>
+              <button type="button" data-opt-url="https://github.com/aryaexeuyf/LUXEN-CAM/releases/download/LEXUN/LUXEN-LUT" data-opt-name="LUXEN-LUT"
+                      class="opt-dl-btn btn-glass-secondary inline-flex shrink-0 items-center justify-center rounded-full px-4 py-2 text-xs font-medium">
+                <span class="dl-progress-bar"></span>
+                <span class="opt-dl-label relative z-10 inline-flex items-center gap-1.5">
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>
+                  <span>Unduh</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact Official Play Store Warning -->
+        <div class="mt-8 rounded-2xl border border-red-500/20 bg-red-500/[0.06] px-4 py-3.5 text-xs leading-relaxed text-zinc-300 backdrop-blur-md">
+          <strong class="font-semibold text-red-300">Peringatan Aplikasi Palsu:</strong>
+          Developer resmi <span class="text-white">APTech &amp; G1 point labs</span> <strong>BELUM</strong> merilis LUXCAM di Google Play Store maupun situs APK pihak ketiga. Aplikasi tiruan bernama “Smooth Cam” di Play Store (publisher <span class="font-mono text-white">walterblack1122</span>, rating 1.5★, berisi iklan) adalah palsu. Pastikan hanya mengunduh dari rilis resmi dan verifikasi checksum SHA-256.
+        </div>
+      </section>
+
+      <!-- Credits & Footer -->
+      <footer id="credits" class="reveal mt-12" style="animation-delay: 200ms;">
+        <div class="liquid-panel rounded-3xl p-6">
+          <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-500">Created by</div>
+              <div class="mt-3 space-y-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="inline-flex h-6 w-6 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] font-mono text-[9px] font-semibold text-white">AP</span>
+                  <span class="text-xs font-medium text-white">APTech</span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <span class="inline-flex h-6 w-6 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] font-mono text-[9px] font-semibold text-white">G1</span>
+                  <span class="text-xs font-medium text-white">G1 point labs</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-500">Special thanks</div>
+              <p class="mt-3 text-xs text-zinc-200">APTech &amp; G1 labs</p>
+            </div>
+
+            <div>
+              <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-500">Bug Fixes &amp; Testing</div>
+              <p class="mt-3 text-xs text-zinc-200">G1 Pentest &amp; APMaintaner</p>
+            </div>
+
+            <div>
+              <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-500">Team supporters</div>
+              <p class="mt-3 text-xs leading-relaxed text-zinc-300">
+                Vickyfirmasyah, Kenzi, Syifa'ur, Reyvan Dwi, liel, akbar.
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-6 flex flex-col items-center justify-between gap-2 border-t border-white/[0.08] pt-4 text-[11px] text-zinc-500 sm:flex-row">
+            <span>© 2026 LUXCAM v1.0 Beta — APTech &amp; G1 point labs</span>
+            <span class="font-mono text-zinc-400">LUXEN CAMERA</span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="pointer-events-none fixed left-1/2 top-[68px] z-50 -translate-x-1/2 -translate-y-3 rounded-full border border-white/15 bg-[#16161a]/92 px-4 py-2 text-xs font-medium text-white opacity-0 shadow-2xl backdrop-blur-xl"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const APK_URL = 'https://github.com/aryaexeuyf/LUXEN-CAM/releases/download/LEXUN/LEXUN.apk';
+      const RELEASE_TIME_MS = new Date('2026-12-31T20:30:00+07:00').getTime();
+      const SHA256 = '6de352bfbe6833cf7b4f389836777ed90134b7e467cc6b44519b5def3d49031f';
+
+      // ---------- GitHub App Icon Fallback Chain ----------
+      const ICON_CANDIDATES = [
+        'https://raw.githubusercontent.com/aryaexeuyf/LUXEN-CAM/main/Icon.png',
+        'https://raw.githubusercontent.com/aryaexeuyf/LUXEN-CAM/main/Icon.jpg',
+        'https://raw.githubusercontent.com/aryaexeuyf/LUXEN-CAM/main/icon.png',
+        'https://raw.githubusercontent.com/aryaexeuyf/LUXEN-CAM/main/icon.jpg',
+      ];
+      document.querySelectorAll('.app-icon-img').forEach((img) => {
+        let idx = 0;
+        img.addEventListener('error', () => {
+          idx += 1;
+          if (idx < ICON_CANDIDATES.length) {
+            img.src = ICON_CANDIDATES[idx];
+          } else {
+            img.classList.add('hidden');
+            const fb = img.parentElement && img.parentElement.querySelector('.app-icon-fallback');
+            if (fb) fb.classList.remove('hidden');
+          }
+        });
+      });
+
+      // ---------- Dynamic Cursor Studio Lighting ----------
+      const root = document.documentElement;
+      const updateLight = (clientX, clientY) => {
+        const x = (clientX / Math.max(1, window.innerWidth)) * 100;
+        const y = (clientY / Math.max(1, window.innerHeight)) * 100;
+        root.style.setProperty('--mx', `${x.toFixed(1)}%`);
+        root.style.setProperty('--my', `${y.toFixed(1)}%`);
+      };
+      window.addEventListener('pointermove', (e) => updateLight(e.clientX, e.clientY), { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches[0]) updateLight(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+
+      // ---------- Toast ----------
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('opacity-0', '-translate-y-3');
+        el.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('opacity-0', '-translate-y-3');
+          el.classList.remove('opacity-100', 'translate-y-0');
+        }, 2400);
+      }
+
+      // ---------- Trigger Real Download + 7s Visual Cooldown Animation ----------
+      function triggerImmediateDownload(url) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+
+      function runCooldownButton(btn, labelEl, url, displayName, restoreHtml) {
+        if (btn.dataset.cooling === 'true') return;
+        btn.dataset.cooling = 'true';
+        btn.classList.remove('is-cooling');
+        void btn.offsetWidth;
+        btn.classList.add('is-cooling');
+
+        // Start actual download immediately
+        triggerImmediateDownload(url);
+        showToast(`Mengunduh ${displayName}…`);
+
+        let left = 7;
+        const setText = (sec) => {
+          labelEl.innerHTML = `<span class="font-mono tabular">Mengunduh… ${sec}s</span>`;
+        };
+        setText(left);
+
+        const iv = setInterval(() => {
+          left -= 1;
+          if (left > 0) {
+            setText(left);
+          } else {
+            clearInterval(iv);
+            labelEl.innerHTML = `<span>Selesai ✓</span>`;
+            setTimeout(() => {
+              btn.classList.remove('is-cooling');
+              btn.dataset.cooling = 'false';
+              labelEl.innerHTML = restoreHtml;
+            }, 900);
+          }
+        }, 1000);
+      }
+
+      // ---------- Release Countdown Gate ----------
+      const mainBtn = document.getElementById('main-download-btn');
+      const mainLabel = document.getElementById('main-download-content');
+      const navBtn = document.getElementById('nav-download-btn');
+      const navLabel = document.getElementById('nav-download-label');
+      const cdHours = document.getElementById('cd-hours');
+      const cdMins = document.getElementById('cd-mins');
+      const cdSecs = document.getElementById('cd-secs');
+      const cdGrid = document.getElementById('countdown-grid');
+      const releasedBanner = document.getElementById('released-banner');
+      const releaseStatus = document.getElementById('release-status-text');
+      const releaseDot = document.getElementById('release-dot');
+
+      let isReleased = false;
+
+      const MAIN_UNLOCKED_HTML = `
+        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>
+        <span>Download v1.0 Beta</span>
+        <span class="rounded-full bg-black/10 px-2 py-0.5 font-mono text-[10px] font-medium tabular">APK</span>
+      `;
+      const NAV_UNLOCKED_HTML = `<span>Download</span>`;
+
+      function pad(n) {
+        return String(Math.max(0, n)).padStart(2, '0');
+      }
+
+      function tickReleaseCountdown() {
+        const diff = RELEASE_TIME_MS - Date.now();
+        if (diff <= 0) {
+          if (!isReleased) {
+            isReleased = true;
+            cdHours.textContent = '00';
+            cdMins.textContent = '00';
+            cdSecs.textContent = '00';
+            cdGrid.classList.add('opacity-40');
+            releasedBanner.classList.remove('hidden');
+            releaseStatus.textContent = 'LUXCAM v1.0 Beta · Telah Dirilis';
+            releaseDot.className = 'h-1.5 w-1.5 rounded-full bg-emerald-400';
+
+            mainBtn.removeAttribute('aria-disabled');
+            navBtn.removeAttribute('aria-disabled');
+            mainLabel.innerHTML = MAIN_UNLOCKED_HTML;
+            navLabel.innerHTML = NAV_UNLOCKED_HTML;
+          }
+          return;
+        }
+
+        const totalSec = Math.floor(diff / 1000);
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+
+        cdHours.textContent = pad(h);
+        cdMins.textContent = pad(m);
+        cdSecs.textContent = pad(s);
+        navLabel.innerHTML = `<span class="font-mono tabular">${pad(h)}:${pad(m)}:${pad(s)}</span>`;
+      }
+
+      mainBtn.addEventListener('click', () => {
+        if (!isReleased) {
+          showToast('Rilis dibuka Kamis, 31 Des 2026 pukul 20:30 WIB');
+          return;
+        }
+        runCooldownButton(mainBtn, mainLabel, APK_URL, 'LUXCAM v1.0 Beta APK', MAIN_UNLOCKED_HTML);
+      });
+
+      navBtn.addEventListener('click', () => {
+        if (!isReleased) {
+          document.getElementById('release-countdown-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        runCooldownButton(navBtn, navLabel, APK_URL, 'LUXCAM v1.0 Beta APK', NAV_UNLOCKED_HTML);
+      });
+
+      tickReleaseCountdown();
+      setInterval(tickReleaseCountdown, 1000);
+
+      // Optional files download with 7s cooldown animation
+      document.querySelectorAll('.opt-dl-btn').forEach((btn) => {
+        const label = btn.querySelector('.opt-dl-label');
+        const originalHtml = label.innerHTML;
+        btn.addEventListener('click', () => {
+          runCooldownButton(btn, label, btn.dataset.optUrl, btn.dataset.optName, originalHtml);
+        });
+      });
+
+      // ---------- Copy SHA-256 ----------
+      document.getElementById('copy-sha-btn').addEventListener('click', () => {
+        const fallback = () => {
+          const ta = document.createElement('textarea');
+          ta.value = SHA256;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(ta);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(SHA256).catch(fallback);
+        } else {
+          fallback();
+        }
+        showToast('SHA-256 berhasil disalin');
+      });
+
+      // ---------- Camera Simulator ----------
+      const SHUTTER_STEPS = ['1/4000s', '1/1000s', '1/250s', '1/60s', '1/30s', '1/15s'];
+      const LUTS = {
+        Natural: 'saturate(1.04) contrast(1.02)',
+        Cinema: 'contrast(1.18) saturate(0.84) sepia(0.14)',
+        Noir: 'grayscale(1) contrast(1.28) brightness(0.95)',
+        Tungsten: 'sepia(0.24) saturate(1.12) brightness(0.98)',
+        Silver: 'grayscale(0.75) contrast(1.12)',
+        Daylight: 'brightness(1.06) contrast(1.06) saturate(1.12)',
+      };
+
+      const state = {
+        mode: 'cinematic',
+        aperture: 2.0,
+        videoRes: '4K 60',
+        tilt: 0,
+        horizonLock: true,
+        ratio: 'FULL',
+        grid: false,
+        iso: 100,
+        shutterIdx: 3,
+        ev: 0,
+        wb: 5200,
+        lutName: 'Cinema',
+        lutStrength: 85,
+        timelapseSpeed: '15x',
+        slomoFps: '120fps',
+        recording: false,
+        elapsedSec: 0,
+        shots: 0,
+      };
+
+      const MODES = [
+        { id: 'cinematic', label: 'Cinematic', tag: 'Auto AF', desc: 'Depth-of-field sinematik dengan perpindahan titik fokus otomatis yang halus saat frame disentuh.', badge: () => `f/${state.aperture.toFixed(1)}` },
+        { id: 'portrait', label: 'Portrait', tag: 'Bokeh', desc: 'Mengatur blur latar belakang real-time dari f/1.4 (separasi kuat) hingga f/16.0 (tajam merata).', badge: () => `f/${state.aperture.toFixed(1)}` },
+        { id: 'video', label: 'Video', tag: 'Horizon 360°', desc: 'Rekaman video stabil hingga 4K 60fps dengan Horizon Lock untuk menjaga cakrawala tetap lurus.', badge: () => state.videoRes },
+        { id: 'photo', label: 'Photo', tag: 'Still Frame', desc: 'Pemotretan harian dengan pilihan rasio FULL, 16:9, 4:3, 1:1 dan panduan grid Rule-of-Thirds.', badge: () => state.ratio },
+        { id: 'pro', label: 'Pro', tag: 'Manual', desc: 'Kontrol penuh atas ISO, shutter speed, kompensasi EV, dan suhu warna White Balance.', badge: () => `ISO ${state.iso}` },
+        { id: 'filter', label: 'Filter', tag: 'LUT', desc: 'Profil warna film real-time dengan pengatur intensitas halus 0–100%.', badge: () => state.lutName },
+        { id: 'timelapse', label: 'Time-Lapse', tag: 'Interval', desc: 'Memadatkan pergerakan panjang dengan pengali interval 1x hingga 60x.', badge: () => state.timelapseSpeed },
+        { id: 'slomo', label: 'Slo-Mo', tag: 'High FPS', desc: 'Frame rate tinggi 120fps atau 240fps untuk pemutaran gerak lambat yang halus.', badge: () => state.slomoFps },
+      ];
+
+      let recInterval = null;
+
+      function renderTabs() {
+        const el = document.getElementById('mode-tabs');
+        el.innerHTML = '';
+        MODES.forEach((m) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('role', 'tab');
+          btn.setAttribute('aria-selected', state.mode === m.id ? 'true' : 'false');
+          btn.dataset.active = state.mode === m.id ? 'true' : 'false';
+          btn.className = 'mode-pill shrink-0 rounded-full px-4 py-1.5 text-xs font-medium text-zinc-400 hover:text-white';
+          btn.textContent = m.label;
+          btn.addEventListener('click', () => {
+            if (state.recording) stopRecording();
+            state.mode = m.id;
+            renderTabs();
+            renderControls();
+            applyViewfinder();
+            btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          });
+          el.appendChild(btn);
+        });
+      }
+
+      function applyViewfinder() {
+        const m = MODES.find((x) => x.id === state.mode) || MODES[0];
+        document.getElementById('hud-mode').textContent = m.label.toUpperCase();
+        document.getElementById('hud-badge').textContent = m.badge();
+        document.getElementById('panel-mode-name').textContent = `${m.label} Mode`;
+        document.getElementById('panel-mode-tag').textContent = m.tag;
+        document.getElementById('panel-mode-desc').textContent = m.desc;
+
+        const bg = document.getElementById('scene-bg');
+        const sceneLayer = document.getElementById('scene-layer');
+        const frame = document.getElementById('viewfinder-frame');
+        const horizon = document.getElementById('horizon-line');
+        const horizonLabel = document.getElementById('horizon-label');
+        const gridOverlay = document.getElementById('grid-overlay');
+        const shutterInner = document.getElementById('shutter-inner');
+        const irisRing = document.getElementById('iris-ring');
+
+        frame.style.width = '100%';
+        frame.style.height = '100%';
+        frame.style.borderRadius = '0px';
+        if (state.mode === 'photo') {
+          if (state.ratio === '1:1') {
+            frame.style.width = '64%';
+            frame.style.borderRadius = '14px';
+          } else if (state.ratio === '4:3') {
+            frame.style.width = '82%';
+            frame.style.borderRadius = '12px';
+          } else if (state.ratio === '16:9') {
+            frame.style.height = '84%';
+            frame.style.borderRadius = '12px';
+          }
+        }
+
+        gridOverlay.style.opacity = state.grid ? '1' : '0';
+
+        if (state.mode === 'cinematic' || state.mode === 'portrait') {
+          const irisScale = 1.08 - ((state.aperture - 1.4) / 14.6) * 0.28;
+          irisRing.style.transform = `scale(${irisScale.toFixed(2)}) rotate(${((state.aperture - 1.4) * 5).toFixed(1)}deg)`;
+        } else {
+          irisRing.style.transform = 'scale(1) rotate(0deg)';
+        }
+
+        const filters = [];
+        if (state.mode === 'cinematic' || state.mode === 'portrait') {
+          const blurPx = Math.max(0, ((16 - state.aperture) / 14.6) * 7.5);
+          if (blurPx > 0.1) filters.push(`blur(${blurPx.toFixed(1)}px)`);
+        }
+        if (state.mode === 'pro') {
+          const brightness = Math.min(1.6, Math.max(0.48, (1 + state.ev * 0.22) * (0.85 + (Math.log2(state.iso / 50) / 6) * 0.35)));
+          filters.push(`brightness(${brightness.toFixed(2)})`);
+          const wbDelta = (state.wb - 5200) / 2300;
+          if (wbDelta > 0) filters.push(`sepia(${(wbDelta * 0.3).toFixed(2)})`);
+          else if (wbDelta < -0.05) filters.push(`hue-rotate(${(wbDelta * 18).toFixed(1)}deg)`);
+        } else if (state.mode === 'filter' && state.lutStrength > 5) {
+          filters.push(LUTS[state.lutName] || LUTS.Natural);
+        }
+        bg.style.filter = filters.length ? filters.join(' ') : 'none';
+
+        if (state.mode === 'video') {
+          horizon.classList.remove('hidden');
+          horizon.classList.add('flex');
+          const appliedAngle = state.horizonLock ? 0 : state.tilt;
+          sceneLayer.style.transform = `rotate(${appliedAngle}deg) scale(${state.horizonLock && state.tilt !== 0 ? 1.1 : 1})`;
+          horizon.style.transform = `translateX(-50%) rotate(${appliedAngle}deg)`;
+          horizonLabel.textContent = state.horizonLock ? `${state.tilt}° → 0° LOCK` : `${state.tilt}° FREE`;
+        } else {
+          horizon.classList.add('hidden');
+          horizon.classList.remove('flex');
+          sceneLayer.style.transform = 'rotate(0deg) scale(1)';
+        }
+
+        const isVideo = ['video', 'timelapse', 'slomo'].includes(state.mode);
+        if (isVideo) {
+          shutterInner.classList.remove('bg-white');
+          shutterInner.classList.add('bg-[#ef4444]');
+          shutterInner.classList.toggle('rounded-md', state.recording);
+          shutterInner.classList.toggle('scale-50', state.recording);
+          shutterInner.classList.toggle('rounded-full', !state.recording);
+        } else {
+          shutterInner.classList.remove('bg-[#ef4444]', 'rounded-md', 'scale-50');
+          shutterInner.classList.add('bg-white', 'rounded-full');
+        }
+
+        document.getElementById('tele-iso').textContent = state.mode === 'pro' ? `${state.iso}` : 'Auto';
+        document.getElementById('tele-shutter').textContent = state.mode === 'pro' ? SHUTTER_STEPS[state.shutterIdx] : (state.mode === 'slomo' ? '1/240s' : '1/60s');
+        document.getElementById('tele-extra').textContent =
+          state.mode === 'pro' ? `${state.ev >= 0 ? '+' : ''}${state.ev.toFixed(1)} EV`
+          : state.mode === 'filter' ? state.lutName
+          : state.mode === 'video' ? (state.horizonLock ? 'LOCK' : 'FREE')
+          : m.badge();
+
+        document.getElementById('hud-stat-primary').textContent = isVideo ? (state.recording ? 'REC' : 'STANDBY') : 'READY';
+        document.getElementById('hud-stat-secondary').textContent = state.mode === 'filter' ? `${state.lutName} ${state.lutStrength}%` : m.tag;
+        document.getElementById('rec-dot').className = state.recording
+          ? 'h-2 w-2 rounded-full bg-[#ef4444] animate-pulse'
+          : 'h-2 w-2 rounded-full bg-zinc-400';
+      }
+
+      function renderControls() {
+        const box = document.getElementById('mode-controls');
+        box.innerHTML = '';
+
+        const addRange = (label, valueText, min, max, step, val, onInput) => {
+          const wrap = document.createElement('div');
+          wrap.innerHTML = `
+            <div class="mb-2 flex items-center justify-between text-xs">
+              <span class="text-zinc-400">${label}</span>
+              <span class="font-mono tabular text-white">${valueText}</span>
+            </div>
+            <input type="range" class="ios-slider" min="${min}" max="${max}" step="${step}" value="${val}" />
+          `;
+          const input = wrap.querySelector('input');
+          const out = wrap.querySelector('span.tabular');
+          input.addEventListener('input', (e) => {
+            const txt = onInput(Number(e.target.value));
+            if (txt !== undefined) out.textContent = txt;
+            applyViewfinder();
+          });
+          box.appendChild(wrap);
+        };
+
+        const addSegments = (label, items, activeVal, onSelect) => {
+          const wrap = document.createElement('div');
+          wrap.innerHTML = `<div class="mb-2 text-xs text-zinc-400">${label}</div>`;
+          const row = document.createElement('div');
+          row.className = 'flex flex-wrap gap-1.5';
+          items.forEach((item) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = item === activeVal
+              ? 'rounded-full bg-white px-3.5 py-1.5 font-mono text-[11px] font-semibold text-black shadow-sm transition active:scale-95'
+              : 'rounded-full border border-white/12 bg-white/[0.05] px-3.5 py-1.5 font-mono text-[11px] text-zinc-300 transition hover:bg-white/12 hover:text-white active:scale-95';
+            b.textContent = item;
+            b.addEventListener('click', () => {
+              onSelect(item);
+              renderControls();
+              applyViewfinder();
+            });
+            row.appendChild(b);
+          });
+          wrap.appendChild(row);
+          box.appendChild(wrap);
+        };
+
+        const addToggle = (label, isOn, onClick) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = isOn
+            ? 'w-full rounded-full bg-white py-2.5 text-xs font-semibold text-black transition active:scale-[0.98]'
+            : 'w-full rounded-full border border-white/12 bg-white/[0.05] py-2.5 text-xs font-medium text-zinc-200 transition hover:bg-white/10 active:scale-[0.98]';
+          b.textContent = `${label}: ${isOn ? 'Aktif' : 'Nonaktif'}`;
+          b.addEventListener('click', () => {
+            onClick();
+            renderControls();
+            applyViewfinder();
+          });
+          box.appendChild(b);
+        };
+
+        if (state.mode === 'cinematic' || state.mode === 'portrait') {
+          addRange('Bukaan Lensa (Aperture)', `f/${state.aperture.toFixed(1)}`, 1.4, 16, 0.2, state.aperture, (v) => {
+            state.aperture = v;
+            return `f/${v.toFixed(1)}`;
+          });
+        } else if (state.mode === 'video') {
+          addSegments('Resolusi Video', ['4K 60', '4K 30', '1080p 60'], state.videoRes, (v) => { state.videoRes = v; });
+          addRange('Kemiringan Perangkat', `${state.tilt}°`, -35, 35, 1, state.tilt, (v) => {
+            state.tilt = v;
+            return `${v}°`;
+          });
+          addToggle('Horizon Lock 360°', state.horizonLock, () => { state.horizonLock = !state.horizonLock; });
+        } else if (state.mode === 'photo') {
+          addSegments('Rasio Foto', ['FULL', '16:9', '4:3', '1:1'], state.ratio, (v) => { state.ratio = v; });
+          addToggle('Grid Rule-of-Thirds', state.grid, () => { state.grid = !state.grid; });
+        } else if (state.mode === 'pro') {
+          addRange('ISO', `${state.iso}`, 50, 3200, 50, state.iso, (v) => { state.iso = v; return `${v}`; });
+          addRange('Shutter Speed', SHUTTER_STEPS[state.shutterIdx], 0, SHUTTER_STEPS.length - 1, 1, state.shutterIdx, (v) => {
+            state.shutterIdx = v;
+            return SHUTTER_STEPS[v];
+          });
+          addRange('Exposure (EV)', `${state.ev >= 0 ? '+' : ''}${state.ev.toFixed(1)}`, -2, 2, 0.2, state.ev, (v) => {
+            state.ev = v;
+            return `${v >= 0 ? '+' : ''}${v.toFixed(1)}`;
+          });
+          addRange('White Balance', `${state.wb}K`, 2800, 7500, 100, state.wb, (v) => {
+            state.wb = v;
+            return `${v}K`;
+          });
+        } else if (state.mode === 'filter') {
+          addSegments('Profil Warna LUT', Object.keys(LUTS), state.lutName, (v) => { state.lutName = v; });
+          addRange('Intensitas', `${state.lutStrength}%`, 0, 100, 5, state.lutStrength, (v) => {
+            state.lutStrength = v;
+            return `${v}%`;
+          });
+        } else if (state.mode === 'timelapse') {
+          addSegments('Interval Kecepatan', ['1x', '5x', '15x', '30x', '60x'], state.timelapseSpeed, (v) => { state.timelapseSpeed = v; });
+        } else if (state.mode === 'slomo') {
+          addSegments('Frame Rate', ['120fps', '240fps'], state.slomoFps, (v) => { state.slomoFps = v; });
+        }
+      }
+
+      const vfFrame = document.getElementById('viewfinder-frame');
+      const reticle = document.getElementById('focus-reticle');
+      vfFrame.addEventListener('click', (e) => {
+        const rect = vfFrame.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        reticle.style.left = `${Math.max(14, Math.min(86, x))}%`;
+        reticle.style.top = `${Math.max(16, Math.min(72, y))}%`;
+        reticle.classList.remove('af-focus');
+        void reticle.offsetWidth;
+        reticle.classList.add('af-focus');
+      });
+
+      document.getElementById('toggle-grid-btn').addEventListener('click', () => {
+        state.grid = !state.grid;
+        renderControls();
+        applyViewfinder();
+      });
+
+      function formatTimer(sec) {
+        return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+      }
+
+      function stopRecording() {
+        state.recording = false;
+        clearInterval(recInterval);
+        recInterval = null;
+        state.elapsedSec = 0;
+        document.getElementById('hud-timer').textContent = '00:00';
+        applyViewfinder();
+      }
+
+      document.getElementById('shutter-btn').addEventListener('click', () => {
+        const isVideo = ['video', 'timelapse', 'slomo'].includes(state.mode);
+        if (isVideo) {
+          if (state.recording) {
+            stopRecording();
+            showToast(`Rekaman ${state.mode} selesai`);
+          } else {
+            state.recording = true;
+            state.elapsedSec = 0;
+            const step = state.mode === 'timelapse' ? parseInt(state.timelapseSpeed, 10) || 5 : 1;
+            clearInterval(recInterval);
+            recInterval = setInterval(() => {
+              state.elapsedSec += step;
+              document.getElementById('hud-timer').textContent = formatTimer(state.elapsedSec);
+            }, 1000);
+            applyViewfinder();
+          }
+        } else {
+          const flash = document.getElementById('shutter-flash');
+          flash.classList.remove('flash-active');
+          void flash.offsetWidth;
+          flash.classList.add('flash-active');
+          state.shots += 1;
+          document.getElementById('capture-count').textContent = `${state.shots} FRAME`;
+          showToast(`Captured frame #${state.shots}`);
+        }
+      });
+
+      renderTabs();
+      renderControls();
+      applyViewfinder();
+    })();
+  </script>
+</body>
+</html>
